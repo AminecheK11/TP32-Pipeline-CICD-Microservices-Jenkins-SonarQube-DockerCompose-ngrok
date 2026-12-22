@@ -1,0 +1,24 @@
+name: tp32-app
+x-runtime: &runtime
+  environment:
+    DISCOVERY_ENABLED: "true"
+  depends_on: [eureka-server]
+services:
+  eureka-server:
+    build: ../server_eureka
+    ports: ["127.0.0.1:8761:8761"]
+  gateway:
+    <<: *runtime
+    build: ../gateway
+    ports: ["127.0.0.1:8888:8888"]
+  client:
+    <<: *runtime
+    build: ../client
+    ports: ["127.0.0.1:8081:8081"]
+  car:
+    <<: *runtime
+    build: ../car
+    environment:
+      DISCOVERY_ENABLED: "true"
+      CLIENT_URL: http://gateway:8888/SERVICE-CLIENT
+    ports: ["127.0.0.1:8082:8082"]

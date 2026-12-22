@@ -1,0 +1,6 @@
+.local/
+.env
+**/target/
+.idea/
+*.iml
+**/.scannerwork/

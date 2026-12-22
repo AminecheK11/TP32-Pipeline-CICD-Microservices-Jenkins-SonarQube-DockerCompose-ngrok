@@ -1,0 +1,29 @@
+name: tp32-quality
+services:
+  sonarqube-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sonarqube
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${TP32_DB_PASSWORD:?required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sonar", "-d", "sonarqube"]
+      interval: 5s
+      retries: 15
+  sonarqube:
+    image: sonarqube:community
+    ports: ["127.0.0.1:9999:9000"]
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonarqube-db:5432/sonarqube
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${TP32_DB_PASSWORD:?required}
+    depends_on:
+      sonarqube-db:
+        condition: service_healthy
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+volumes:
+  postgres_data:
+  sonarqube_data:
