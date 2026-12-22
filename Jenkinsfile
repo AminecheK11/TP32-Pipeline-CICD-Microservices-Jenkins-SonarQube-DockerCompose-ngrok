@@ -30,7 +30,11 @@ pipeline {
         stage('Docker Compose') {
             steps {
                 dir('deploy') {
-                    bat 'docker compose up -d --build'
+                    script {
+                        def docsOnly = env.GIT_PREVIOUS_SUCCESSFUL_COMMIT &&
+                            bat(returnStatus: true, script: 'git diff --quiet %GIT_PREVIOUS_SUCCESSFUL_COMMIT% HEAD -- ../car ../client ../gateway ../server_eureka .') == 0
+                        bat(docsOnly ? 'docker compose up -d --build --no-recreate' : 'docker compose up -d --build')
+                    }
                     bat 'docker compose ps'
                 }
             }
@@ -51,3 +55,4 @@ set "SONAR_TOKEN=%SONAR_AUTH_TOKEN%"
 mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar -Dsonar.projectKey=${key} -Dsonar.projectName=${key} -Dsonar.scanner.skipJreProvisioning=true -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300"""
     }
 }
+
