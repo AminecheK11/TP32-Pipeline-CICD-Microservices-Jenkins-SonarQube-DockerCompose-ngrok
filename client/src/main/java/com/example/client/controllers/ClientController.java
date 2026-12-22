@@ -23,8 +23,10 @@ public class ClientController {
         return service.findById(id);
     }
 
+    public record NewClient(String nom, Float age) {}
+
     @PostMapping
-    public void save(@RequestBody Client client) {
-        service.addClient(client);
+    public void save(@RequestBody NewClient client) {
+        service.addClient(new Client(null, client.nom(), client.age()));
     }
 }
